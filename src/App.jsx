@@ -85,7 +85,7 @@ const CUSTOM_PROJECTS = [
   },
   {
     id: "comusirici",
-    name: "Comusirici",
+    name: "Comu Si Rici",
     description: "Sito web per la generazione di frasi siciliane volutamente tradrotte in italiano errato.",
     language: "Html, CSS, JavaScript",
     html_url: "https://comusirici.it",
