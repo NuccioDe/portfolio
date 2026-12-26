@@ -1,391 +1,355 @@
-import { Award, Briefcase, Code, Database, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
+import { Github, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ExperienceCard } from "../components/cards/ExperienceCard";
-import { SkillCard } from "../components/cards/SkillCard";
-import { ProjectCard } from "../components/cards/ProjectCard";
-import {ContactCard} from "../components/cards/ContactCard"
-import { CustomProjectCard } from "../components/cards/CustomProjectCard";
 import { TypewriterAnimation } from "../components/ui/TypewriterAnimation";
+
+const PROFILE = {
+  name: "Nunzio Depetro",
+  email: "nuccio99@hotmail.it",
+  location: "Comiso (RG), Italy",
+  github: "nucciode",
+  linkedin: "nunziodepetro",
+  logo: "./images/logo.png",
+  bio: "Nato il 5 Febbraio 1999. Siciliano, domiciliato a Comiso (RG). Appassionato di tecnologia e sviluppo informatico, mi piace restare al passo con l'innovazione e arricchire quotidianamente il mio bagaglio di conoscenze.",
+  avatar: "./images/profile.jpg",
+};
+
+const ROLES = [
+  "Full-Stack Developer",
+  "Front-End Developer",
+  "Back-End Developer",
+  "Software Engineer",
+  "Database Developer",
+];
+
+const SECTIONS = [
+  ["home", "Home"],
+  ["about", "Carriera"],
+  ["skills", "Competenze"],
+  ["projects", "Progetti"],
+  ["contact", "Contatti"],
+];
+
+const SKILLS = [
+  ["Database", ["PostgreSQL", "MongoDB", "MySQL", "Opal", "SQL"]],
+  ["Frontend", ["React", "JavaScript", "Tailwind CSS", "HTML", "CSS", "Angular", "Bootstrap", "SASS", "jQuery", "TypeScript", "Next.js", "Vite", "Redux", "Vue.js"]],
+  ["Backend", ["Node.js", "Python", "JavaScript", "Express.js", "C++", "C", "C#", ".NET"]],
+  ["Tools", ["Docker", "Git", "Linux", "PHPMyAdmin", "Visual Studio", "DevOps", "Kubernetes", "Postman", "Swagger", "Copilot"]],
+];
+
+const CAREER = [
+  {
+    title: "Laurea in Informatica",
+    place: "Università degli Studi di Catania",
+    period: "2025",
+    text: "Laurea triennale in informatica, tesi: Deployment di un'infrastruttura DataSHIELD su cluster Kubernetes.",
+  },
+  {
+    title: "Diploma scientifico",
+    place: "Liceo scientifico Giosuè Carducci",
+    period: "2018",
+    text: "Diploma superiore presso il liceo scientifico Giosuè Carducci di Comiso.",
+  },
+];
+
+const EXPERIENCE = [
+  {
+    title: "Stage - Junior Full Stack Developer",
+    place: "Amastone",
+    period: "Maggio - Luglio 2025",
+    text: "Sviluppo di REST API e applicazioni web.",
+  },
+  {
+    title: "Software Engineer",
+    place: "Avvale S.P.A",
+    period: "Settembre 2025 - Presente",
+    text: "Sviluppo ed evoluzione di applicazioni web enterprise per importanti realtà aziendali, contribuendo alla progettazione e realizzazione di soluzioni software complesse e scalabili.",
+    details: [
+      ["Backend Development", "Progettazione e implementazione di logiche di business, servizi REST API e architetture backend utilizzando C#, .NET e ASP.NET Core."],
+      ["Database Engineering", "Gestione e ottimizzazione di database relazionali, query SQL e strutture dati."],
+      ["Frontend Development", "Sviluppo di applicazioni web e interfacce utente moderne e responsive con Angular."],
+      ["DevOps & CI/CD", "Utilizzo di Azure DevOps per versionamento del codice, gestione dei workflow di sviluppo e automazione dei processi di build e deployment."],
+      ["Software Engineering", "Manutenzione evolutiva, refactoring, debugging e ottimizzazione delle performance applicative."],
+    ],
+    conclusion: "Collaborazione con team multidisciplinari nello sviluppo e nell'integrazione di soluzioni software enterprise, garantendo qualità, manutenibilità e affidabilità del codice.",
+},
+
+];
+
+const CUSTOM_PROJECTS = [
+  {
+    id: "remindme",
+    name: "Reminder Bot",
+    description: "Promemoria sincronizzati su più dispositivi attraverso notifiche Telegram.",
+    language: "Python",
+    html_url: "https://github.com/NuccioDe/ReminderBot",
+  },
+  {
+    id: "comusirici",
+    name: "Comusirici",
+    description: "Sito web per la generazione di frasi siciliane volutamente tradrotte in italiano errato.",
+    language: "Html, CSS, JavaScript",
+    html_url: "https://comusirici.it",
+  },
+];
+
+const CONTACTS = [
+  [Mail, "Email", PROFILE.email, `mailto:${PROFILE.email}`],
+  [Linkedin, "LinkedIn", `@${PROFILE.linkedin}`, `https://linkedin.com/in/${PROFILE.linkedin}`],
+  [Github, "GitHub", `@${PROFILE.github}`, `https://github.com/${PROFILE.github}`],
+  [MapPin, "Località", PROFILE.location, "https://maps.app.goo.gl/Zzvr5pHw1oqjLwHx7"],
+];
+
+const external = (url) =>
+  url.startsWith("http")
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {};
+
+const Section = ({ id, title, children, muted = false }) => (
+  <section id={id} className={`scroll-mt-20 px-6 py-16 md:py-24 ${muted ? "bg-[#f4f5f1]" : "bg-white"}`}>
+    <div className="mx-auto max-w-6xl">
+      <h2 className="mb-10 text-3xl font-semibold tracking-tight text-[#242a26] md:text-4xl">
+        {title}
+      </h2>
+      {children}
+    </div>
+  </section>
+);
+
+const Timeline = ({ items }) => (
+  <div className="space-y-8">
+    {items.map((item) => (
+      <article key={item.title} className="grid gap-1 border-l border-[#b8c1b8] pl-5">
+        <p className="text-sm font-medium text-[#66806f]">{item.period}</p>
+        <h3 className="text-xl font-semibold text-[#242a26]">{item.title}</h3>
+        <p className="font-medium text-[#526158]">{item.place}</p>
+        <p className="mt-2 leading-relaxed text-[#667069]">{item.text}</p>
+        {item.details && (
+          <ul className="mt-3 space-y-2 leading-relaxed text-[#667069]">
+            {item.details.map(([label, description]) => (
+              <li key={label}>
+                <span className="font-semibold text-[#526158]">{label}:</span>{" "}
+                {description}
+              </li>
+            ))}
+          </ul>
+        )}
+        {item.conclusion && (
+          <p className="mt-3 leading-relaxed text-[#667069]">{item.conclusion}</p>
+        )}
+      </article>
+    ))}
+  </div>
+);
 
 const Portfolio = () => {
   const [repos, setRepos] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeSection, setActiveSection] = useState('home');
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [active, setActive] = useState("home");
+  const [open, setOpen] = useState(false);
 
-  const profile = {
-    name: "Nunzio Depetro",
-    title: "Sviluppatore Full Stack",
-    email: "nuccio99@hotmail.it",
-    location: "Comiso (RG), Italy",
-    github: "nucciode",
-    linkedin: "nunziodepetro",
-    logo:"/logo.png",
-    bio: `Nato il 5 Febbraio 1999. Siciliano, domiciliato a Comiso (RG). Appassionato di tecnologia e sviluppo informatico, mi piace restare al passo con l'innovazione e arricchire quotidianamente il mio bagaglio di conoscenze.`,
-    avatar: "https://media.licdn.com/dms/image/v2/D4D03AQEXlSTK4r8tvA/profile-displayphoto-crop_800_800/B4DZh1nnRdH4AI-/0/1754319976453?e=1757548800&v=beta&t=fWzQSiXnzkDWPpc3opl2sSfZXUGO7p3C6dfOJiFRQaQ"
-  };
-
-  const roles = [
-    "Full-Stack Developer",
-    "Front-End Developer", 
-    "Back-End Developer",
-    "Software Engineer",
-    "Database Developer",
-  ];
-
-  const skills = {
-    databases: ["PostgreSQL", "MongoDB", "MySQL", "Opal", "SQL"],
-    frontend: ["React", "JavaScript", "Tailwind CSS", "HTML", "CSS"],
-    backend: ["Node.js", "Python", "Javascript", "Express.js", "C++", "C"],
-    tools: ["Docker", "Git", "Linux", "PHP my Admin","Visual Studio"]
-  };
-
-  const education = [
-    {
-      degree: "Laurea in Informatica",
-      institution: "Università degli Studi di Catania",
-      year: "2025",
-      description: "Laurea triennale in informatica, tesi progettuale: 'Deployment di un'infrastruttura DataSHIELD su cluster Kubernetes'"
-    }
-  ];
-
-  const experience = [
-    {
-      role: "Stage - Junior Full Stack Developer",
-      company: "Amastone",
-      period: "Maggio 2025 - Luglio 2025",
-      description: "Sviluppo di REST API e Web Application"
-    }
-  ];
-
-  const customProjects = [
-    {
-      title: "Reminder Bot",
-      description: "RemindMe nasce dall'esigenza di avere promemoria sincronizzati su più dispositivi contemporaneamente, in modo da ricevere le notifiche su tutti i dispositivi in cui è collegato l'account Telegram.",
-      technologies: ["Python"],
-      links: [
-        { label: "Codice", url: "https://github.com/NuccioDe/ReminderBot", icon: Github, primary: true }
-      ]
-    }
-  ];
-
-  // Fetch repositories from GitHub API
   useEffect(() => {
-    const fetchRepos = async () => {
-      try {
-        const response = await fetch(`https://api.github.com/users/${profile.github}/repos?sort=updated&per_page=6`);
-        if (response.ok) {
-          const data = await response.json();
-          setRepos(data.filter(repo => !repo.fork));
-        }
-      } catch (error) {
-        console.error('Error fetching repositories:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    fetch(`https://api.github.com/users/${PROFILE.github}/repos?sort=updated&per_page=6`)
+      .then((response) => (response.ok ? response.json() : []))
+      .then((data) => setRepos(
+        data.filter((repo) =>
+          !repo.fork && repo.name.toLowerCase() !== PROFILE.github.toLowerCase()
+        )
+      ))
+      .catch((error) => console.error("Error fetching repositories:", error))
+      .finally(() => setLoading(false));
+  }, []);
 
-    fetchRepos();
-  }, [profile.github]);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
+      { rootMargin: "-40% 0px -50% 0px" }
+    );
 
-  const scrollToSection = (sectionId) => {
-    setActiveSection(sectionId);
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-  };
+    SECTIONS.forEach(([id]) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const links = SECTIONS.map(([id, label]) => (
+    <a
+      key={id}
+      href={`#${id}`}
+      onClick={() => setOpen(false)}
+      className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+        active === id
+          ? "bg-[#e6ebe4] text-[#3f5e4b]"
+          : "text-[#667069] hover:text-[#242a26]"
+      }`}
+    >
+      {label}
+    </a>
+  ));
+
+  const projects = [...repos, ...CUSTOM_PROJECTS];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-gray-50">
-      {/* Navigation */}
-     <nav className="fixed top-0 w-full bg-gray-700 backdrop-blur-md z-50 border-b border-gray-200">
-        <div className="max-w-6xl mx-auto px-6 py-4">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <img
-                src={profile.logo}
-                alt={`${profile.name} Logo`}
-                className="w-8 h-8 rounded-full"
-              />
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-gray-200 to-blue-400 bg-clip-text text-transparent">
-                {profile.name}
-              </h1>
-            </div>
-            
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex gap-8">
-              {['home', 'about', 'skills', 'projects', 'contact'].map(section => (
-                <button
-                  key={section}
-                  onClick={() => scrollToSection(section)}
-                  className={`capitalize font-medium transition-colors ${
-                    activeSection === section ? 'text-blue-400' : 'text-gray-200 hover:text-blue-400'
-                  }`}
-                >
-                  {section === 'home' ? 'Home' : 
-                   section === 'about' ? 'Carriera' :
-                   section === 'skills' ? 'Competenze' :
-                   section === 'projects' ? 'Progetti' : 'Contatti'}
-                </button>
-              ))}
-            </div>
+    <div className="min-h-screen bg-white text-[#242a26] antialiased">
+      <style>{`
+        html { scroll-behavior: smooth; }
+        body { margin: 0; }
+        a, button { -webkit-tap-highlight-color: transparent; }
+        a:focus-visible, button:focus-visible { outline: 2px solid #66806f; outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      `}</style>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden text-gray-200 hover:text-blue-400 transition-colors"
-            >
-              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-
-          {/* Mobile Navigation Menu */}
-          {isMobileMenuOpen && (
-            <div className="md:hidden mt-4 pb-4 border-t border-gray-600">
-              <div className="flex flex-col gap-4 pt-4">
-                {['home', 'about', 'skills', 'projects', 'contact'].map(section => (
-                  <button
-                    key={section}
-                    onClick={() => {
-                      scrollToSection(section);
-                      setIsMobileMenuOpen(false); // Chiudi menu dopo il click
-                    }}
-                    className={`text-left capitalize font-medium transition-colors ${
-                      activeSection === section ? 'text-blue-400' : 'text-gray-200 hover:text-blue-400'
-                    }`}
-                  >
-                    {section === 'home' ? 'Home' : 
-                     section === 'about' ? 'Carriera' :
-                     section === 'skills' ? 'Competenze' :
-                     section === 'projects' ? 'Progetti' : 'Contatti'}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+      <nav className="fixed inset-x-0 top-0 z-50 border-b border-[#e5e7e2] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <a href="#home" className="flex items-center gap-3 font-semibold">
+            <img src={PROFILE.logo} alt="" width="32" height="32" className="h-8 w-8 rounded-full" />
+            <span>{PROFILE.name}</span>
+          </a>
+          <div className="hidden items-center gap-1 md:flex">{links}</div>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="rounded-md p-2 text-[#667069] md:hidden"
+            aria-label="Apri menu"
+            aria-expanded={open}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
+        {open && (
+          <div className="border-t border-[#e5e7e2] px-6 py-3 md:hidden">
+            <div className="mx-auto flex max-w-6xl flex-col">{links}</div>
+          </div>
+        )}
       </nav>
 
-      {/* Hero Section */}
-      <section id="home" className="pt-32 pb-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="mb-8">
-              <img
-                src={profile.avatar}
-                alt={profile.name}
-                className="w-32 h-32 rounded-full mx-auto mb-6 shadow-xl ring-4 ring-white"
-              />
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4">
-                {profile.name}
-              </h1>
-              <p className="text-lg md:text-xl lg:text-2xl text-gray-600 mb-8">
-                <TypewriterAnimation 
-                  texts={roles}
-                  speed={100}
-                  deleteSpeed={50}
-                  pauseDuration={2000}
-                />
-              </p>
-              <p className="text-base md:text-lg text-gray-700 max-w-3xl mx-auto leading-relaxed">
-                {profile.bio}
-              </p>
-            </div>
-            
-            {/* Bottoni responsive - stack verticalmente su mobile, orizzontalmente su desktop */}
-            <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 mb-12 max-w-md sm:max-w-none mx-auto">
-              <a
-                href={`mailto:${profile.email}`}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-              >
-                <Mail className="h-5 w-5" />
-                Contattami
-              </a>
-              <a
-                href={`https://github.com/${profile.github}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
-              >
-                <Github className="h-5 w-5" />
-                GitHub
-              </a>
-              <a
-                href={`https://linkedin.com/in/${profile.linkedin}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
-              >
-                <Linkedin className="h-5 w-5" />
-                LinkedIn
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Il resto delle sezioni rimane uguale... */}
-      {/* About Section */}
-      <section id="about" className="py-20 px-6 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-16 text-gray-900">Carriera</h2>
-          
-          <div className="grid md:grid-cols-2 gap-12">
-            <div>
-              <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                <GraduationCap className="h-6 w-6 text-blue-600" />
-                Formazione
-              </h3>
-              {education.map((edu, index) => (
-                <ExperienceCard
-                  key={index}
-                  title={edu.degree}
-                  subtitle={edu.institution}
-                  period={edu.year}
-                  description={edu.description}
-                  icon={GraduationCap}
-                />
-              ))}
-              {education.map((edu, index) => (
-                <ExperienceCard
-                  key={index}
-                  title={"Diploma scientifico"}
-                  subtitle={"Liceo scientifico Giosuè Carducci (Comiso, RG)"}
-                  period={"2018"}
-                  description={"Diploma superiore presso liceo scientifico Giosuè Carducci (Comiso, RG)"}
-                  icon={GraduationCap}
-                />
-              ))}
-            </div>
-    
-            
-            <div>
-              <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                <Briefcase className="h-6 w-6 text-blue-600" />
-                Esperienza
-              </h3>
-              {experience.map((exp, index) => (
-                <ExperienceCard
-                  key={index}
-                  title={exp.role}
-                  subtitle={exp.company}
-                  period={exp.period}
-                  description={exp.description}
-                  icon={Briefcase}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Skills Section */}
-      <section id="skills" className="py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-16 text-gray-900">Competenze Tecniche</h2>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <SkillCard
-              title="Database"
-              skills={skills.databases}
-              icon={Database}
-              variant="databases"
-            />
-            <SkillCard
-              title="Frontend"
-              skills={skills.frontend}
-              icon={Code}
-              variant="frontend"
-            />
-            <SkillCard
-              title="Backend"
-              skills={skills.backend}
-              icon={Briefcase}
-              variant="backend"
-            />
-            <SkillCard
-              title="Tools"
-              skills={skills.tools}
-              icon={Award}
-              variant="tools"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section id="projects" className="py-20 px-6 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-16 text-gray-900">I Miei Progetti</h2>
-
+      <header id="home" className="scroll-mt-20 px-6 pb-16 pt-32 md:pb-24 md:pt-40">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1fr_280px]">
           <div>
-            {loading ? (
-              <div className="text-center">
-                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-                <p className="mt-4 text-gray-600">Caricamento progetti...</p>
-              </div>
-            ) : repos.length > 0 ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {repos.map(repo => (
-                  <ProjectCard key={repo.id} repo={repo} />
-                ))}
-                {customProjects.map((project, index) => (
-                  <CustomProjectCard key={index} {...project} />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center text-gray-600">
-                <p>Nessun progetto trovato. Assicurati di aver configurato correttamente il tuo username GitHub.</p>
-              </div>
-            )}
+            <p className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-[#66806f]">
+              Portfolio
+            </p>
+            <h1 className="max-w-3xl text-5xl font-semibold leading-[1.02] tracking-tight md:text-7xl">
+              {PROFILE.name}
+            </h1>
+            <p className="mt-5 min-h-8 text-xl text-[#66806f] md:text-2xl">
+              <TypewriterAnimation texts={ROLES} speed={80} deleteSpeed={40} pauseDuration={1800} />
+            </p>
+            <p className="mt-6 max-w-2xl leading-7 text-[#667069]">{PROFILE.bio}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {[
+                [Mail, "Contattami", `mailto:${PROFILE.email}`],
+                [Github, "GitHub", `https://github.com/${PROFILE.github}`],
+                [Linkedin, "LinkedIn", `https://linkedin.com/in/${PROFILE.linkedin}`],
+              ].map(([Icon, label, href]) => (
+                <a
+                  key={label}
+                  href={href}
+                  {...external(href)}
+                  className="inline-flex items-center gap-2 rounded-md border border-[#dfe3dc] px-4 py-2.5 text-sm font-semibold text-[#526158] transition-colors hover:border-[#66806f] hover:bg-[#f4f5f1]"
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section id="contact" className="py-20 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-16 text-gray-900">Contatti</h2>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <ContactCard
-              icon={Mail}
-              title="Email"
-              value={profile.email}
-              href={`mailto:${profile.email}`}
-              iconColor="text-blue-600"
-            />
-            <ContactCard
-              icon={Linkedin}
-              title="LinkedIn"
-              value={`@${profile.linkedin}`}
-              href={`https://linkedin.com/in/${profile.linkedin}`}
-              iconColor="text-blue-600"
-            />
-            <ContactCard
-              icon={Github}
-              title="GitHub"
-              value={`@${profile.github}`}
-              href={`https://github.com/${profile.github}`}
-              iconColor="text-gray-900"
-              isExternal={true}
-            />
-            <ContactCard
-              icon={MapPin}
-              title="Località"
-              value={profile.location}
-              href={`https://maps.app.goo.gl/Zzvr5pHw1oqjLwHx7`}
-              iconColor="text-red-600"
+          <div className="order-first mx-auto h-44 w-44 overflow-hidden rounded-full sm:h-52 sm:w-52 md:order-last md:mx-0 md:h-72 md:w-72">
+            <img
+              src={PROFILE.avatar}
+              alt={PROFILE.name}
+              width="800"
+              height="800"
+              fetchPriority="high"
+              className="h-full w-full object-cover"
             />
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* Footer */}
-      <footer className="py-12 px-6 bg-gray-900 text-white">
-        <div className="max-w-6xl mx-auto text-center">
-          <p className="text-gray-400">
-            © 2025 {profile.name}. Sviluppato con React e Tailwind CSS.
-          </p>
+      <Section id="about" title="Carriera" muted>
+        <div className="grid gap-12 md:grid-cols-2">
+          <div>
+            <h3 className="mb-6 text-sm font-semibold uppercase tracking-[0.16em] text-[#66806f]">Formazione</h3>
+            <Timeline items={CAREER} />
+          </div>
+          <div>
+            <h3 className="mb-6 text-sm font-semibold uppercase tracking-[0.16em] text-[#66806f]">Esperienza</h3>
+            <Timeline items={EXPERIENCE} />
+          </div>
         </div>
+      </Section>
+
+      <Section id="skills" title="Competenze">
+        <div className="divide-y divide-[#e5e7e2] border-y border-[#e5e7e2]">
+          {SKILLS.map(([group, skills]) => (
+            <div key={group} className="grid gap-4 py-6 md:grid-cols-[12rem_1fr]">
+              <h3 className="font-semibold text-[#526158]">{group}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {skills.map((skill) => (
+                  <li key={skill} className="rounded-md bg-[#f4f5f1] px-3 py-1.5 text-sm text-[#667069]">
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="projects" title="Progetti" muted>
+        {loading ? (
+          <p role="status" className="text-[#667069]">Caricamento progetti...</p>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project) => (
+              <a
+                key={project.id}
+                href={project.html_url}
+                {...external(project.html_url)}
+                className="group flex min-h-56 flex-col rounded-lg border border-[#dfe3dc] bg-white p-6 transition-colors hover:border-[#66806f]"
+              >
+                <h3 className="text-xl font-semibold text-[#242a26]">{project.name}</h3>
+                <p className="mt-3 flex-1 leading-relaxed text-[#667069]">
+                  {project.description || "Nessuna descrizione disponibile"}
+                </p>
+                <div className="mt-6 flex items-center justify-between text-sm font-medium text-[#526158]">
+                  <span>{project.language || "Repository"}</span>
+                  <span className="flex items-center gap-2">
+                    <Github className="h-4 w-4" />
+                    Codice
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      <Section id="contact" title="Contatti">
+        <div className="grid border-t border-[#e5e7e2] md:grid-cols-2">
+          {CONTACTS.map(([Icon, title, value, href]) => (
+            <a
+              key={title}
+              href={href}
+              {...external(href)}
+              className="flex items-start gap-4 border-b border-[#e5e7e2] py-6 md:px-6 md:first:pl-0"
+            >
+              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#66806f]" />
+              <span className="min-w-0">
+                <span className="block font-semibold text-[#242a26]">{title}</span>
+                <span className="mt-1 block break-words text-sm text-[#667069]">{value}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </Section>
+
+      <footer className="border-t border-[#e5e7e2] px-6 py-8">
+        <p className="mx-auto max-w-6xl text-sm text-[#667069]">
+          © 2026 {PROFILE.name}
+        </p>
       </footer>
     </div>
   );
